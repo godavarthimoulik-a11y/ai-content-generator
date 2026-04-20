@@ -1,0 +1,69 @@
+from flask import Flask, render_template, request
+import requests
+
+app = Flask(__name__)
+
+# 🏠 Home Page
+@app.route("/")
+def home():
+    return render_template("home.html")
+
+# ℹ️ About Page
+@app.route("/about")
+def about():
+    return render_template("about.html")
+
+# 📞 Contact Page
+@app.route("/contact")
+def contact():
+    return render_template("contact.html")
+
+# 🤖 Tool Page
+@app.route("/tool", methods=["GET", "POST"])
+def tool():
+    result = ""
+
+    if request.method == "POST":
+        business = request.form["business"]
+        city = request.form["city"]
+
+        prompt = f"""
+You are a professional marketing expert.
+
+Generate content for a {business} in {city}.
+
+Format clearly like this:
+
+Headline:
+- ...
+
+Description:
+- ...
+
+Instagram Captions:
+1. ...
+2. ...
+3. ...
+
+Do NOT write long paragraphs.
+Keep it clean and structured.
+"""
+        response = requests.post(
+            "http://localhost:11434/api/generate",
+            json={
+                "model": "llama3",
+                "prompt": prompt,
+                "stream": False
+            }
+        )
+
+        result = response.json()["response"]
+    
+    return render_template("tool.html", result=result)
+
+
+if __name__ == "__main__":
+           import os
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=10000)
