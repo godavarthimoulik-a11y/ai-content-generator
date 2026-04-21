@@ -58,7 +58,7 @@ Keep it clean and structured.
             messages=[
                 {"role": "user", "content": prompt}
             ]
-        )
+        )   
 
         result = response.choices[0].message.content
 
