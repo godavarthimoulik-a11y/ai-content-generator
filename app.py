@@ -1,7 +1,11 @@
 from flask import Flask, render_template, request
-import requests
+import os
+from openai import OpenAI
 
 app = Flask(__name__)
+
+# OpenAI setup
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 # 🏠 Home Page
 @app.route("/")
@@ -48,21 +52,18 @@ Instagram Captions:
 Do NOT write long paragraphs.
 Keep it clean and structured.
 """
-        response = requests.post(
-            "http://localhost:11434/api/generate",
-            json={
-                "model": "llama3",
-                "prompt": prompt,
-                "stream": False
-            }
+
+        response = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[
+                {"role": "user", "content": prompt}
+            ]
         )
 
-        result = response.json()["response"]
-    
+        result = response.choices[0].message.content
+
     return render_template("tool.html", result=result)
 
-
-import os
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
